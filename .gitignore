@@ -1,1 +1,3 @@
 config/*.json
+photos/*
+!photos/.gitkeep
