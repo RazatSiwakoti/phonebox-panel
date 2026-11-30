@@ -1,9 +1,9 @@
 # Uni tracker for the PhoneBox "Uni" page.
 #   -Part week   current teaching week, dates, next class
-#   -Part tasks  tutorials owed and upcoming assessments, with alerts
+#   -Part unit -Unit ICT743   one unit: class, tutorials owed, assessments, with alerts
 #   -Mark ICT743 marks the next tutorial of a unit submitted (-Undo takes one back)
 #   -Done ICT743 -Week 8  marks an assessment done
-param([string]$Part = 'week', [string]$Mark, [string]$Done, [int]$Week, [switch]$Undo)
+param([string]$Part = 'week', [string]$Unit, [string]$Mark, [string]$Done, [int]$Week, [switch]$Undo)
 
 $path = Join-Path $PSScriptRoot 'uni.json'
 if (-not $PSScriptRoot) { $path = "$env:USERPROFILE\Desktop\PhoneBox\uni\uni.json" }
@@ -41,50 +41,54 @@ if ($Done) {
     Save; return
 }
 
+function Get-NextClass($u) {
+    $now = Get-Date
+    for ($d = 0; $d -lt 21; $d++) {
+        $day = $today.AddDays($d)
+        if ($day.DayOfWeek.ToString() -ne $u.classDay -or $breaks -contains $day.AddDays(-(([int]$day.DayOfWeek + 6) % 7))) { continue }
+        $t = $day + [timespan]$u.classStart
+        if ($t.AddHours(3) -le $now) { continue }
+        if ($t -le $now) { return 'NOW' }
+        if ($t.Date -eq $today) { return 'Today ' + $t.ToString('h:mmtt').ToLower() }
+        if ($t.Date -eq $today.AddDays(1)) { return 'Tomorrow ' + $t.ToString('h:mmtt').ToLower() }
+        return $t.ToString('ddd d MMM ') + $t.ToString('h:mmtt').ToLower()
+    }
+}
+
 if ($Part -eq 'week') {
     if ($today -lt $start) { "Trimester starts $($start.ToString('ddd d MMM'))"; return }
     if ($finished) { "Trimester finished $ok"; return }
-    if ($onBreak) { "Mid-trimester break"; "Back: Week $($current + 1) on $($weeks[$current].ToString('ddd d MMM'))"; return }
+    if ($onBreak) { "Mid-trimester break  -  back for Week $($current + 1) on $($weeks[$current].ToString('ddd d MMM'))"; return }
     $end = Get-WeekEnd $current
-    "WEEK $current / $($cfg.totalWeeks)"
-    "$($weeks[$current-1].ToString('d MMM')) - $($end.ToString('ddd d MMM'))  ($((($end - $today).Days)) days left)"
-    ""
-    # next class
-    $now = Get-Date; $next = $null
-    foreach ($u in $cfg.units) {
-        for ($d = 0; $d -lt 14; $d++) {
-            $day = $today.AddDays($d)
-            if ($day.DayOfWeek.ToString() -ne $u.classDay -or $breaks -contains $day.AddDays(-(([int]$day.DayOfWeek + 6) % 7))) { continue }
-            $t = $day + [timespan]$u.classStart
-            if ($t.AddHours(3) -gt $now) { if (-not $next -or $t -lt $next.t) { $next = @{ t = $t; u = $u } }; break }
-        }
-    }
-    if ($next) {
-        $when = if ($next.t -le $now) { 'NOW' } elseif ($next.t.Date -eq $today) { 'Today ' + $next.t.ToString('h:mmtt').ToLower() } else { $next.t.ToString('ddd ') + $next.t.ToString('h:mmtt').ToLower() }
-        "Next class: $($next.u.code)  $when"
-    }
-    foreach ($u in $cfg.units) { "$($u.code): $($u.class)" }
+    "WEEK $current / $($cfg.totalWeeks)   $($weeks[$current-1].ToString('d MMM')) - $($end.ToString('ddd d MMM'))   $((($end - $today).Days)) days left"
     return
 }
 
-# tasks
-$cw = if ($onBreak -or $finished) { $current } else { $current }
-$lines = @()
-foreach ($u in $cfg.units) {
-    $next = $u.tutorialsSubmittedThrough + 1
-    if ($next -gt $cfg.totalWeeks) { $lines += "$ok $($u.code) all tutorials in"; continue }
-    if ($next -lt $cw) {
-        $lines += "$alert $($u.code) OVERDUE tut wk $next" + $(if ($cw - 1 -gt $next) { "-$($cw - 1)" } else { '' })
-    }
-    if ($next -le $cw -and $cw -ge 1) { $lines += "$alert $($u.code) tut wk $cw due Sun $((Get-WeekEnd $cw).ToString('d MMM'))" }
-    elseif ($next -gt $cw) { $lines += "$ok $($u.code) tutorials up to date (wk $($u.tutorialsSubmittedThrough))" }
+# one unit
+$u = $cfg.units | Where-Object code -eq $Unit
+$cw = $current
+"$($u.name)"
+"Class: $($u.class)"
+$nc = Get-NextClass $u
+if ($nc) { "Next: $nc" }
+""
+"TUTORIALS (done to wk $($u.tutorialsSubmittedThrough))"
+$next = $u.tutorialsSubmittedThrough + 1
+if ($next -gt $cfg.totalWeeks) { "$ok All submitted" }
+else {
+    if ($next -lt $cw) { "$alert OVERDUE: week $next" + $(if ($cw - 1 -gt $next) { "-$($cw - 1)" } else { '' }) }
+    if ($next -le $cw -and -not $onBreak) { "$alert Week $cw due Sun $((Get-WeekEnd $cw).ToString('d MMM'))" }
+    elseif ($next -gt $cw) { "$ok Up to date" }
 }
-$lines += ""
-foreach ($a in ($cfg.assessments | Where-Object { -not $_.done } | Sort-Object week)) {
+""
+"ASSESSMENTS"
+$any = $false
+foreach ($a in ($cfg.assessments | Where-Object { $_.unit -eq $u.code -and -not $_.done } | Sort-Object week)) {
+    $any = $true
     $last = if ($a.dueWeekEnd) { $a.dueWeekEnd } else { $a.week }
     $wk = if ($a.dueWeekEnd) { "Wk $($a.week)/$($a.dueWeekEnd)" } else { "Wk $($a.week)" }
     $daysLeft = ((Get-WeekEnd $last) - $today).Days
-    $flag = if ($cw -ge $a.week -and $cw -le $last) { "$alert " } elseif ($daysLeft -lt 0) { "$alert OVERDUE " } else { '' }
-    $lines += "$flag$wk $($a.unit) $($a.title) - $daysLeft d"
+    $flag = if ($daysLeft -lt 0) { "$alert OVERDUE " } elseif ($cw -ge $a.week -and $cw -le $last) { "$alert " } else { '' }
+    "$flag$wk  $($a.title)  ($daysLeft d)"
 }
-$lines
+if (-not $any) { "$ok Nothing left" }

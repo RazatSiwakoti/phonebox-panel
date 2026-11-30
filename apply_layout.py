@@ -64,29 +64,30 @@ PAGES = [
         w("gpu", "stat", 3, 3, 3, 3, metric="gpu"),
         w("ram", "stat", 6, 3, 3, 3, metric="ram"),
         w("net", "stat", 9, 3, 3, 3, metric="net")]),
-    page("ai", "AI quotas", "✳️", [
-        w("quotas", "quotas", 0, 0, 12, 6, rotate=True, pageSize=2, rotateInterval=8)]),
-    page("work", "Sessions", "\U0001F916", [
-        w("sessions", "sessions", 0, 0, 7, 6), w("github", "github", 7, 0, 5, 6)]),
+    page("ai", "AI", "✳️", [
+        w("quotas", "quotas", 0, 0, 6, 6, rotate=True, pageSize=1, rotateInterval=8),
+        w("sessions", "sessions", 6, 0, 6, 6)]),
     page("procs", "Processes", "⚙️", [
-        w("processes", "processes", 0, 0, 7, 6), w("meters", "meters", 7, 0, 5, 6)]),
+        w("processes", "processes", 0, 0, 7, 3), w("meters", "meters", 7, 0, 5, 6),
+        w("pcpu", "stat", 0, 3, 3, 3, metric="cpu"), w("pram", "stat", 3, 3, 4, 3, metric="ram")]),
     page("deck", "Shortcuts", "\U0001F39B️", [
         w("shortcuts", "shortcuts", 0, 0, 12, 6, columns=4, ids=GRID)]),
     page("music", "Music", "\U0001F3B5", [
         w("media", "media", 0, 0, 12, 5),
         w("musickeys", "shortcuts", 0, 5, 12, 1, columns=2, ids=["mute", "monitoroff"])]),
-    page("uni", "Uni", "\U0001F393", [
-        w("uniweek", "command", 0, 0, 5, 6, title="This week", command=RUN_UNI + "-Part week", interval=300),
-        w("unitasks", "command", 5, 0, 7, 5, title="Tutorials & assessments", command=RUN_UNI + "-Part tasks", interval=60),
-        w("unikeys", "shortcuts", 5, 5, 7, 1, columns=2, ids=["tut-ict743", "tut-ict724"])]),
+    page("uni", "Uni", "🎓", [
+        w("uniweek", "command", 0, 0, 12, 1, title="Trimester", command=RUN_UNI + "-Part week", interval=300),
+        w("uni743", "command", 0, 1, 6, 4, title="ICT743", command=RUN_UNI + "-Part unit -Unit ICT743", interval=60),
+        w("uni724", "command", 6, 1, 6, 4, title="ICT724", command=RUN_UNI + "-Part unit -Unit ICT724", interval=60),
+        w("unikey743", "shortcuts", 0, 5, 6, 1, columns=1, ids=["tut-ict743"]),
+        w("unikey724", "shortcuts", 6, 5, 6, 1, columns=1, ids=["tut-ict724"])]),
     page("cozy", "Work mode", "☕", [
         w("pomodoro", "pomodoro", 0, 0, 5, 6),
         w("cozygif", "image", 5, 0, 7, 6, url="", fit="cover", caption="")]),
     page("genshin", "Genshin", "✨", [
-        w("genshingif", "image", 0, 0, 7, 4, url="", fit="cover", caption=""),
-        w("dailies", "checklist", 7, 0, 5, 6, title="Dailies", daily=True,
-          items=["Daily commissions", "Spend resin", "Expeditions", "Teapot currency", "HoYoLAB check-in"]),
-        w("genshinmedia", "media", 0, 4, 7, 2)]),
+        w("genshin1", "image", 0, 0, 8, 6, url="", fit="cover", caption=""),
+        w("genshin2", "image", 8, 0, 4, 3, url="", fit="cover", caption=""),
+        w("genshin3", "image", 8, 3, 4, 3, url="", fit="cover", caption="")]),
 ]
 
 
@@ -115,10 +116,12 @@ cfg["night"]["enabled"] = False  # replaced by the night rules above
 cfg["weather"].update(city="Sydney", lat=-33.869, lon=151.209)
 cfg["photos"].update(source="folder", folder=os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos"))
 d = cfg["display"]
-d["appearance"] = {**d.get("appearance", {}), "fontScale": 150}
+d["appearance"] = {**d.get("appearance", {}), "fontScale": 125}
 d["keepAwake"] = True
 d["standby"] = "power"  # phone sleeps when the laptop stops powering USB, wakes when it is back
 d["standbyGraceSec"] = 30
 
 json.dump(cfg, open(CFG, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print("Applied:", len(PAGES), "pages,", len(SHORTCUTS), "shortcuts,", len(RULES), "rules")
+
+
