@@ -83,11 +83,11 @@ PAGES = [
         w("unikey724", "shortcuts", 6, 5, 6, 1, columns=1, ids=["tut-ict724"])]),
     page("cozy", "Work mode", "☕", [
         w("pomodoro", "pomodoro", 0, 0, 5, 6),
-        w("cozygif", "image", 5, 0, 7, 6, url="", fit="cover", caption="")]),
+        w("cozygif", "image", 5, 0, 7, 6, url="http://127.0.0.1:8790/work/1", minutes=10, fit="cover", caption="")]),
     page("genshin", "Genshin", "✨", [
-        w("genshin1", "image", 0, 0, 8, 6, url="", fit="cover", caption=""),
-        w("genshin2", "image", 8, 0, 4, 3, url="", fit="cover", caption=""),
-        w("genshin3", "image", 8, 3, 4, 3, url="", fit="cover", caption="")]),
+        w("genshin1", "image", 0, 0, 8, 6, url="http://127.0.0.1:8790/genshin/1", minutes=10, fit="cover", caption=""),
+        w("genshin2", "image", 8, 0, 4, 3, url="http://127.0.0.1:8790/genshin/2", minutes=10, fit="cover", caption=""),
+        w("genshin3", "image", 8, 3, 4, 3, url="http://127.0.0.1:8790/genshin/3", minutes=10, fit="cover", caption="")]),
 ]
 
 
@@ -123,5 +123,6 @@ d["standbyGraceSec"] = 30
 
 json.dump(cfg, open(CFG, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print("Applied:", len(PAGES), "pages,", len(SHORTCUTS), "shortcuts,", len(RULES), "rules")
+
 
 
