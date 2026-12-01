@@ -120,6 +120,7 @@ d["appearance"] = {**d.get("appearance", {}), "fontScale": 125}
 d["keepAwake"] = True
 d["standby"] = "power"  # phone sleeps when the laptop stops powering USB, wakes when it is back
 d["standbyGraceSec"] = 30
+cfg["deviceSerial"] = "ZY22LD6Q6P"  # the moto g55: standby only acts on a chosen phone
 
 json.dump(cfg, open(CFG, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print("Applied:", len(PAGES), "pages,", len(SHORTCUTS), "shortcuts,", len(RULES), "rules")
