@@ -1,6 +1,6 @@
 """Serves your media folders to the phone over the USB cable, for PhoneBox's Custom HTML widgets.
 
-  photos   every photo (loose or in set folders) in one random mosaic, reshuffled every 3 min (photos/)
+  photos   a 9 x 4 grid of shaped spots (landscape = tall, rectangle = wide, square), one spot swaps every 8 s (photos/)
   genshin  three spots, each cycling through your GIFs with a crossfade, never doubled     (gifs/genshin/)
   focus    live-wallpaper videos (or GIFs), next one every 5 minutes, with an island timer (focus/)
 
@@ -57,31 +57,35 @@ function fitLandscape(e,box){const w=e.videoWidth||e.naturalWidth,h=e.videoHeigh
 PHOTOS_CSS = ""
 PHOTOS_BODY = '<div id="g"></div>'
 PHOTOS_JS = r"""
-// every photo of every set on one page: a random mosaic that fills the page, each tile filled (cropped, never
-// letterboxed); a new shuffle every SHUFFLE with a crossfade
-const G=8,SHUFFLE=3*60*1000;let all=[],cur=null;
-async function getSets(){try{const r=await fetch(BASE+'/sets',{cache:'no-store'});return await r.json()}catch(e){return []}}
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-// cut the rectangle in two along its longer side, share the photos between the halves, repeat
-function cut(x,y,w,h,items,out){if(items.length===1){out.push([items[0],x,y,w,h]);return}
-  const n=items.length,k=Math.max(1,Math.min(n-1,Math.round(n*(0.35+Math.random()*0.3)))),f=k/n;
-  if(w>=h*1.1||(w>=h*0.9&&Math.random()<0.5)){const w1=(w-G)*f;cut(x,y,w1,h,items.slice(0,k),out);cut(x+w1+G,y,w-w1-G,h,items.slice(k),out)}
-  else{const h1=(h-G)*f;cut(x,y,w,h1,items.slice(0,k),out);cut(x,y+h1+G,w,h-h1-G,items.slice(k),out)}}
-function draw(){const g=document.getElementById('g');if(!all.length){cur=null;
-    g.innerHTML='<div class=empty>Put photos in Desktop\PhoneBox\photos<br>(loose or in set folders)</div>';return}
-  g.querySelector('.empty')?.remove();
-  const layer=document.createElement('div');Object.assign(layer.style,{position:'absolute',inset:0,opacity:0,transition:'opacity 1.2s ease'});
-  const tiles=[];cut(0,0,innerWidth,innerHeight,shuffle(all),tiles);let left=tiles.length;
-  const done=()=>{if(--left>0)return;layer.style.opacity=1;const old=cur;cur=layer;if(old){old.style.opacity=0;setTimeout(()=>old.remove(),1300)}};
-  for(const [p,x,y,w,h] of tiles){const d=document.createElement('div');d.className='tile';
-    Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-    const im=document.createElement('img');im.onload=done;im.onerror=done;
-    im.src=BASE+'/p/'+encodeURIComponent(p.set)+'/'+encodeURIComponent(p.file)+'?w='+Math.round(Math.max(w,h)*devicePixelRatio);
-    d.append(im);layer.append(d)}
-  g.append(layer)}
-async function refresh(){const sets=await getSets();const n=sets.flatMap(s=>s.files.map(f=>({set:s.name,file:f})));
-  if(JSON.stringify(n)!==JSON.stringify(all)){all=n;draw()}}
-refresh();setInterval(draw,SHUFFLE);setInterval(refresh,60000);addEventListener('resize',draw);
+// a 9 x 4 grid (square cells on this wide screen); every spot has a shape and shows only photos of that shape.
+// One spot at a time changes to the next photo of its shape that is not on screen, with a crossfade.
+const G=8,COLS=9,ROWS=4,STEP=8000;
+// your names: landscape = tall, rectangle = long (wide), square = square
+const SPOTS=[['landscape',0,0,2,4],['rectangle',2,0,3,2],['square',5,0,2,2],['square',7,0,2,2],
+             ['square',2,2,2,2],['rectangle',4,2,3,2],['square',7,2,2,2]];
+let kinds={},tiles=[],turn=0,next={};
+async function getKinds(){try{const r=await fetch(BASE+'/kinds',{cache:'no-store'});return await r.json()}catch(e){return {}}}
+const key=p=>p.set+'/'+p.file;
+// a spot's own shape first; a shape with no photos borrows from the others
+function pool(kind){if((kinds[kind]||[]).length)return kinds[kind];return Object.values(kinds).flat()}
+function pick(kind){const p=pool(kind);if(!p.length)return null;const shown=new Set(tiles.map(t=>t.p&&key(t.p)));
+  for(let n=0;n<p.length;n++){next[kind]=((next[kind]??-1)+1)%p.length;const c=p[next[kind]];if(!shown.has(key(c)))return c}
+  next[kind]=((next[kind]??-1)+1)%p.length;return p[next[kind]]}
+function show(t,p){if(!p)return;t.p=p;const im=document.createElement('img');im.style.opacity=0;
+  im.src=BASE+'/p/'+encodeURIComponent(p.set)+'/'+encodeURIComponent(p.file)+'?w='+Math.round(Math.max(t.w,t.h)*devicePixelRatio);
+  const go=()=>{im.style.opacity=1;const old=t.img;t.img=im;if(old){old.style.opacity=0;setTimeout(()=>old.remove(),1300)}};
+  im.onload=go;im.onerror=go;t.d.append(im)}
+function layout(){const g=document.getElementById('g');g.innerHTML='';tiles=[];next={};
+  if(!Object.values(kinds).flat().length){g.innerHTML='<div class=empty>Put photos in Desktop\PhoneBox\photos<br>named landscape..., square... or rectangle...</div>';return}
+  const cw=(innerWidth-G*(COLS-1))/COLS,ch=(innerHeight-G*(ROWS-1))/ROWS;
+  for(const [kind,c,r,w,h] of SPOTS){const t={kind,x:c*(cw+G),y:r*(ch+G),w:w*cw+(w-1)*G,h:h*ch+(h-1)*G,p:null,img:null};
+    t.d=document.createElement('div');t.d.className='tile';
+    Object.assign(t.d.style,{left:t.x+'px',top:t.y+'px',width:t.w+'px',height:t.h+'px'});g.append(t.d);tiles.push(t)}
+  for(const t of tiles)show(t,pick(t.kind))}
+function step(){if(!tiles.length)return;const t=tiles[turn%tiles.length];turn++;
+  if(pool(t.kind).length>1){const p=pick(t.kind);if(p&&key(p)!==key(t.p))show(t,p)}}
+async function refresh(){const k=await getKinds();if(JSON.stringify(k)!==JSON.stringify(kinds)){kinds=k;layout()}}
+refresh();setInterval(step,STEP);setInterval(refresh,60000);addEventListener('resize',layout);
 """
 
 # ------------------------------------------------------------------------------------------------ genshin
@@ -203,6 +207,37 @@ def photo_sets():
     return out
 
 
+KINDS = ("landscape", "square", "rectangle")
+_kind_cache = {}
+
+
+def photo_kind(path):
+    """Your names: landscape = tall, rectangle = long (wide), square. From the start of the file name, else from
+    the photo's shape (EXIF-turned)."""
+    name = os.path.basename(path).lower()
+    for k in KINDS:
+        if name.startswith(k):
+            return k
+    if name.startswith("portrait") or name.startswith("tall"):
+        return "landscape"
+    key = (path, os.path.getmtime(path))
+    if key not in _kind_cache:
+        from PIL import Image, ImageOps
+        with Image.open(path) as im:
+            w, h = ImageOps.exif_transpose(im).size
+        r = w / h
+        _kind_cache[key] = "rectangle" if r > 1.2 else "landscape" if r < 0.83 else "square"
+    return _kind_cache[key]
+
+
+def photos_by_kind():
+    out = {k: [] for k in KINDS}
+    for s in photo_sets():
+        for f in s["files"]:
+            out[photo_kind(os.path.join(FOLDERS["photos"], s["name"], f))].append({"set": s["name"], "file": f})
+    return out
+
+
 def resized(path, width):
     """A JPEG copy no wider/taller than width, turned the way the camera meant (EXIF), cached by file and size."""
     from PIL import Image, ImageOps
@@ -241,6 +276,8 @@ class Handler(BaseHTTPRequestHandler):
         parts = [urllib.parse.unquote(p) for p in self.path.split("?")[0].strip("/").split("/")]
         if len(parts) == 2 and parts[0] == "page" and parts[1] in VIEWS:
             return self.send_body(200, "text/html; charset=utf-8", page(parts[1]).encode("utf-8"))
+        if parts == ["kinds"]:
+            return self.send_body(200, "application/json", json.dumps(photos_by_kind()).encode())
         if parts == ["sets"]:
             return self.send_body(200, "application/json", json.dumps(photo_sets()).encode())
         if len(parts) == 3 and parts[0] == "p":
