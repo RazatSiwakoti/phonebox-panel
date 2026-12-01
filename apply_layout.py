@@ -122,6 +122,8 @@ d["appearance"] = {**d.get("appearance", {}), "fontScale": 125}
 d["keepAwake"] = True
 d["standby"] = "off"  # phone stays awake and unlocked; a pattern lock would block waking it after the laptop sleeps
 d["standbyGraceSec"] = 30
+d["touchGraceSec"] = 0  # page requests (the wrap-around swipe) go at once, not after 20 s without touches
+d["minDwellSec"] = 0    # and not 15 s after the last automatic switch
 cfg["deviceSerial"] = "ZY22LD6Q6P"  # the moto g55: standby only acts on a chosen phone
 
 json.dump(cfg, open(CFG, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
