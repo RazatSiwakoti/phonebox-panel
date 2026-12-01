@@ -83,9 +83,9 @@ PAGES = [
         w("media", "media", 0, 0, 12, 5),
         w("musickeys", "shortcuts", 0, 5, 12, 1, columns=2, ids=["mute", "monitoroff"])]),
     page("uni", "Uni", "🎓", [
-        w("uniweek", "command", 0, 0, 12, 1, title="Trimester", command=RUN_UNI + "-Part week", interval=300),
-        w("uni743", "command", 0, 1, 6, 4, title="ICT743", command=RUN_UNI + "-Part unit -Unit ICT743", interval=60),
-        w("uni724", "command", 6, 1, 6, 4, title="ICT724", command=RUN_UNI + "-Part unit -Unit ICT724", interval=60),
+        w("uniweek", "command", 0, 0, 12, 1, title="Trimester", command=RUN_UNI + "-Part week", interval=60),
+        w("uni743", "command", 0, 1, 6, 4, title="ICT743", command=RUN_UNI + "-Part unit -Unit ICT743", interval=10),
+        w("uni724", "command", 6, 1, 6, 4, title="ICT724", command=RUN_UNI + "-Part unit -Unit ICT724", interval=10),
         w("unikey743", "shortcuts", 0, 5, 6, 1, columns=1, ids=["tut-ict743"]),
         w("unikey724", "shortcuts", 6, 5, 6, 1, columns=1, ids=["tut-ict724"])]),
     page("cozy", "Focus", "☕", [view("focusview", "focus")]),
@@ -122,6 +122,7 @@ d["appearance"] = {**d.get("appearance", {}), "fontScale": 125}
 d["keepAwake"] = True
 d["standby"] = "off"  # phone stays awake and unlocked; a pattern lock would block waking it after the laptop sleeps
 d["standbyGraceSec"] = 30
+d["idleReturnSec"] = 1200  # back to the first page after 20 minutes without touches
 d["touchGraceSec"] = 0  # page requests (the wrap-around swipe) go at once, not after 20 s without touches
 d["minDwellSec"] = 0    # and not 15 s after the last automatic switch
 cfg["deviceSerial"] = "ZY22LD6Q6P"  # the moto g55: standby only acts on a chosen phone

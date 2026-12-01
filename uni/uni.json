@@ -1,66 +1,66 @@
-﻿{
-    "week1Monday":  "2026-10-26",
-    "totalWeeks":  12,
-    "breakWeeksStarting":  [
-                               "2026-12-21",
-                               "2026-12-28"
-                           ],
-    "units":  [
-                  {
-                      "code":  "ICT743",
-                      "name":  "IoT Security",
-                      "class":  "Mon 6-9pm",
-                      "classDay":  "Monday",
-                      "classStart":  "18:00",
-                      "tutorialsSubmittedThrough":  4
-                  },
-                  {
-                      "code":  "ICT724",
-                      "name":  "Intelligent Systems",
-                      "class":  "Wed 12-3pm",
-                      "classDay":  "Wednesday",
-                      "classStart":  "12:00",
-                      "tutorialsSubmittedThrough":  4
-                  }
-              ],
-    "assessments":  [
-                        {
-                            "unit":  "ICT743",
-                            "week":  5,
-                            "title":  "Quiz",
-                            "done":  true
-                        },
-                        {
-                            "unit":  "ICT724",
-                            "week":  5,
-                            "title":  "Quiz",
-                            "done":  true
-                        },
-                        {
-                            "unit":  "ICT743",
-                            "week":  8,
-                            "title":  "Research report 2000w",
-                            "done":  false
-                        },
-                        {
-                            "unit":  "ICT724",
-                            "week":  8,
-                            "title":  "Project + PPT",
-                            "done":  false
-                        },
-                        {
-                            "unit":  "ICT743",
-                            "week":  11,
-                            "title":  "Group proj+reports+PPT",
-                            "done":  false,
-                            "dueWeekEnd":  12
-                        },
-                        {
-                            "unit":  "ICT724",
-                            "week":  11,
-                            "title":  "Group proj+report+PPT",
-                            "done":  false,
-                            "dueWeekEnd":  12
-                        }
-                    ]
+{
+  "week1Monday": "2026-10-26",
+  "totalWeeks": 12,
+  "breakWeeksStarting": [
+    "2026-12-21",
+    "2026-12-28"
+  ],
+  "units": [
+    {
+      "code": "ICT743",
+      "name": "IoT Security",
+      "class": "Mon 6-9pm",
+      "classDay": "Monday",
+      "classStart": "18:00",
+      "tutorialsSubmittedThrough": 6
+    },
+    {
+      "code": "ICT724",
+      "name": "Intelligent Systems",
+      "class": "Tue 12-3pm",
+      "classDay": "Tuesday",
+      "classStart": "12:00",
+      "tutorialsSubmittedThrough": 4
+    }
+  ],
+  "assessments": [
+    {
+      "unit": "ICT743",
+      "week": 5,
+      "title": "Quiz",
+      "done": true
+    },
+    {
+      "unit": "ICT724",
+      "week": 5,
+      "title": "Quiz",
+      "done": true
+    },
+    {
+      "unit": "ICT743",
+      "week": 8,
+      "title": "Research report 2000w",
+      "done": false
+    },
+    {
+      "unit": "ICT724",
+      "week": 8,
+      "title": "Project + PPT",
+      "done": false
+    },
+    {
+      "unit": "ICT743",
+      "week": 11,
+      "title": "Group proj+reports+PPT",
+      "done": false,
+      "dueWeekEnd": 12
+    },
+    {
+      "unit": "ICT724",
+      "week": 11,
+      "title": "Group proj+report+PPT",
+      "done": false,
+      "dueWeekEnd": 12
+    }
+  ]
 }
