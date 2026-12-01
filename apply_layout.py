@@ -50,12 +50,20 @@ def w(id, type, x, y, ww, h, **options):
     return d
 
 
+def view(id, name, prev="", nxt=""):
+    """A Custom HTML widget showing one of gif_server.py's views; prev / next name the page across the panel's
+    edge, so a swipe there wraps around."""
+    q = "&".join(p for p in ("prev=" + prev if prev else "", "next=" + nxt if nxt else "") if p)
+    return w(id, "html", 0, 0, 12, 6, url="http://127.0.0.1:8790/page/%s%s" % (name, "?" + q if q else ""),
+             transparent=True)
+
+
 def page(id, title, icon, widgets):
     return {"id": id, "title": title, "icon": icon, "enabled": True, "widgets": widgets}
 
 
 PAGES = [
-    page("photos", "Photos", "🖼️", [w("photogrid", "html", 0, 0, 12, 6, url="http://127.0.0.1:8790/page/photos", transparent=True)]),
+    page("photos", "Photos", "🖼️", [view("photogrid", "photos", prev="genshin")]),
     page("home", "Home", "\U0001F3E0", [
         w("clock", "clock", 0, 0, 8, 3, status=False, weather=True, date=True, align="center"),
         w("ktm", "worldclock", 8, 0, 4, 3, zones=["Kathmandu=Asia/Kathmandu"]),
@@ -80,8 +88,8 @@ PAGES = [
         w("uni724", "command", 6, 1, 6, 4, title="ICT724", command=RUN_UNI + "-Part unit -Unit ICT724", interval=60),
         w("unikey743", "shortcuts", 0, 5, 6, 1, columns=1, ids=["tut-ict743"]),
         w("unikey724", "shortcuts", 6, 5, 6, 1, columns=1, ids=["tut-ict724"])]),
-    page("cozy", "Focus", "☕", [w("focusview", "html", 0, 0, 12, 6, url="http://127.0.0.1:8790/page/focus", transparent=True)]),
-    page("genshin", "Genshin", "✨", [w("genshinview", "html", 0, 0, 12, 6, url="http://127.0.0.1:8790/page/genshin", transparent=True)]),
+    page("cozy", "Focus", "☕", [view("focusview", "focus")]),
+    page("genshin", "Genshin", "✨", [view("genshinview", "genshin", nxt="photos")]),
 ]
 
 
