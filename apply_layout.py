@@ -118,7 +118,7 @@ cfg["photos"].update(source="folder", folder=os.path.join(os.path.dirname(os.pat
 d = cfg["display"]
 d["appearance"] = {**d.get("appearance", {}), "fontScale": 125}
 d["keepAwake"] = True
-d["standby"] = "power"  # phone sleeps when the laptop stops powering USB, wakes when it is back
+d["standby"] = "off"  # phone stays awake and unlocked; a pattern lock would block waking it after the laptop sleeps
 d["standbyGraceSec"] = 30
 cfg["deviceSerial"] = "ZY22LD6Q6P"  # the moto g55: standby only acts on a chosen phone
 
