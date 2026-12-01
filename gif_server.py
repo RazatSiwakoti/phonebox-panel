@@ -121,11 +121,19 @@ I.addEventListener('pointerup',()=>{if(!held)return;clearTimeout(held);held=0;co
   if(now-lastTap<300){clearTimeout(tapTimer);lastTap=0;swap();return}lastTap=now;
   tapTimer=setTimeout(()=>{toggle();I.classList.add('big');setTimeout(()=>I.classList.remove('big'),1200)},300)});
 setInterval(render,1000);render();setTimeout(()=>document.getElementById('hint').style.opacity=0,8000);
-async function bg(){const names=await list('focus');const b=document.getElementById('bg');const name=names[0];
-  if(b.dataset.n===name)return;b.dataset.n=name||'';b.innerHTML='';
-  if(!name){b.innerHTML='<div class=empty>Put a live-wallpaper video (mp4 / webm) or GIF<br>in Desktop\\\\PhoneBox\\\\focus</div>';return}
+// one wallpaper at a time, the next one every ROTATE ms with a crossfade; always muted
+const ROTATE=5*60*1000;let walls=[],wi=0,cur=null;
+function showWall(name){const b=document.getElementById('bg');
   const v=/\\.(mp4|webm)$/i.test(name),e=document.createElement(v?'video':'img');
-  if(v){e.muted=true;e.loop=true;e.autoplay=true;e.playsInline=true;e.setAttribute('playsinline','')}e.src=src('focus',name);b.append(e);if(v)e.play().catch(()=>{})}
+  Object.assign(e.style,{position:'absolute',inset:0,opacity:0});
+  if(v){e.muted=true;e.defaultMuted=true;e.volume=0;e.loop=true;e.autoplay=true;e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('muted','')}
+  e.src=src('focus',name);b.append(e);
+  const go=()=>{e.style.opacity=1;const old=cur;cur=e;if(old){old.style.opacity=0;setTimeout(()=>{old.pause&&old.pause();old.remove()},1300)}};
+  if(v){e.oncanplay=()=>{e.oncanplay=null;go()};e.play().catch(()=>{})}else e.onload=go}
+async function bg(){const names=await list('focus');if(JSON.stringify(names)===JSON.stringify(walls))return;walls=names;
+  const b=document.getElementById('bg');if(!walls.length){cur=null;b.innerHTML='<div class=empty>Put live-wallpaper videos (mp4 / webm) or GIFs<br>in Desktop\\\\PhoneBox\\\\focus</div>';return}
+  b.querySelector('.empty')?.remove();wi=Math.floor(Date.now()/ROTATE)%%walls.length;showWall(walls[wi])}
+setInterval(()=>{if(walls.length>1){wi=(wi+1)%%walls.length;showWall(walls[wi])}},ROTATE);
 bg();setInterval(bg,60000);
 </script>""" % (BASE_CSS, LIST_JS)
 
